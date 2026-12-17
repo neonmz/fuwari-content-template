@@ -1,0 +1,10 @@
+{
+	"rules": [
+		{
+			"from": "posts",
+			"to": "src/content/posts",
+			"mode": "copy",
+			"ignore": ["**/*.tmp", "**/.DS_Store"]
+		}
+	]
+}

@@ -1,0 +1,8 @@
+{
+	"ignore": [
+		"README.md",
+		"drafts/",
+		"*.draft.md",
+		"!drafts/keep.md"
+	]
+}
