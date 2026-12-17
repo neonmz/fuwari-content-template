@@ -40,8 +40,7 @@ later scalars win. Config files themselves are never copied into the site.
 
 - **ignore**: gitignore-like syntax (`*`, `**`, `?`, `!` negation, trailing `/`
   for directories, leading `/` or inner `/` anchors to the repo root).
-  Combined order (last match wins): main repo `.content-reposignore` →
-  this repo's root `.content-reposignore` → config `ignore` → rule `ignore`.
+  Rule-level `ignore` is appended after config `ignore` (last match wins).
 - **rules[].from**: a file, a directory (relative paths are preserved under
   `to`), or a glob (`posts/**/*.md` preserves paths after the non-glob prefix).
 - **rules[].to**: target directory, must stay under `src/content/`.
@@ -49,8 +48,8 @@ later scalars win. Config files themselves are never copied into the site.
   - `copy` — add files; a path already written by another rule/repo is an error.
   - `merge` — overlay files; existing paths are overwritten (last wins).
   - `replace` — clear the target directory first, then copy.
-- Dotfiles, `.git/`, symlinks, `.gitkeep`, `.content-reposignore`,
-  `.rope.json` and `.rope/` are never copied as content.
+- Dotfiles, `.git/`, symlinks, `.gitkeep`, `.rope.json` and `.rope/` are never
+  copied as content.
 - `id` (top-level or in the `CONTENT_REPOS` item) is sha256-hashed and
   truncated to 8 hex chars in checkout logs (`[repo/<8 hex>]`); without an id
   the log falls back to the sorted repo index (`[repo/1]`). The raw id is never
