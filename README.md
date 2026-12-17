@@ -12,6 +12,11 @@ this repo during CI and applies the rules below.
 .rope/20-rules.json             # config fragment: copy rules
 .github/workflows/notify-content-consumers.yml
 posts/                          # your posts
+taxonomy/                       # per-language tag/category translations
+scripts/new-post.js             # create a new post under posts/
+scripts/generate-taxonomy.js    # collect tags/categories from posts into taxonomy/
+package.json                    # pnpm script shortcuts
+.gitignore
 ```
 
 Config can be split across `.rope.json` and any `*.json` files under `.rope/`.
@@ -33,6 +38,11 @@ later scalars win. Config files themselves are never copied into the site.
       "mode": "copy",                   // copy | merge | replace (default copy)
       "as": "renamed.md",               // optional rename, single-file rules only
       "ignore": ["**/*.tmp"]            // optional rule-local ignore
+    },
+    {
+      "from": "taxonomy",               // optional: content-repo taxonomy overrides
+      "to": ".build-cache/taxonomy",    // collected into {rope}/<lang>.json
+      "mode": "merge"
     }
   ]
 }
@@ -43,7 +53,8 @@ later scalars win. Config files themselves are never copied into the site.
   Rule-level `ignore` is appended after config `ignore` (last match wins).
 - **rules[].from**: a file, a directory (relative paths are preserved under
   `to`), or a glob (`posts/**/*.md` preserves paths after the non-glob prefix).
-- **rules[].to**: target directory, must stay under `src/content/`.
+- **rules[].to**: target directory, must stay under `src/content/`, or the
+  special taxonomy target `.build-cache/taxonomy` (see below).
 - **rules[].mode**:
   - `copy` — add files; a path already written by another rule/repo is an error.
   - `merge` — overlay files; existing paths are overwritten (last wins).
@@ -54,6 +65,51 @@ later scalars win. Config files themselves are never copied into the site.
   truncated to 8 hex chars in checkout logs (`[repo/<8 hex>]`); without an id
   the log falls back to the sorted repo index (`[repo/1]`). The raw id is never
   printed.
+
+## Taxonomy translations
+
+A content repo can ship its own tag / category translations. Files under
+`taxonomy/` are copied by the `.build-cache/taxonomy` rule into
+`.build-cache/taxonomy/{rope}/` and merged with the site's built-in tables at
+build time.
+
+One JSON file per language, named after the language code:
+
+```json
+{
+  "tag": {
+    "demo": "演示",
+    "service worker": "Service Worker"
+  },
+  "category": {
+    "demo": "演示"
+  }
+}
+```
+
+- Keys are the original tag/category text in **lowercase** (matching the site's
+  lookup: `name.trim().toLowerCase()`).
+- An empty string `""` means "untranslated"; the site ignores it and falls back
+  to the built-in table or the original text.
+- Multiple repos / files merge in sorted order; later non-empty values win.
+  Content-repo values override the site's built-in defaults.
+
+### Scripts
+
+```bash
+pnpm new-post -- <filename>       # create posts/<filename>.md
+pnpm generate-taxonomy            # generate / update taxonomy/<lang>.json
+```
+
+`generate-taxonomy` scans `posts/` for `tags` and `category` frontmatter and
+writes taxonomy template files:
+
+- Existing non-empty translations are **never overwritten**.
+- Existing keys that no longer appear in posts are kept.
+- New keys are added with `""`.
+- By default it generates / updates templates for all supported site
+  languages. Pass `--lang zh_CN,en` to target specific languages explicitly,
+  or `--posts <dir>` / `--out <dir>` to override the directories.
 
 ## Rebuild notification
 
