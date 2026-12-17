@@ -51,9 +51,10 @@ later scalars win. Config files themselves are never copied into the site.
   - `replace` — clear the target directory first, then copy.
 - Dotfiles, `.git/`, symlinks, `.gitkeep`, `.content-reposignore`,
   `.rope.json` and `.rope/` are never copied as content.
-- `id` (top-level or in the `CONTENT_REPOS` item) is shown truncated to its
-  first 8 characters in checkout logs (`[repo/<id>]`); without an id the log
-  falls back to the sorted repo index (`[repo/1]`).
+- `id` (top-level or in the `CONTENT_REPOS` item) is sha256-hashed and
+  truncated to 8 hex chars in checkout logs (`[repo/<8 hex>]`); without an id
+  the log falls back to the sorted repo index (`[repo/1]`). The raw id is never
+  printed.
 
 ## Rebuild notification
 
@@ -67,7 +68,7 @@ Set these in this content repo (Settings → Secrets and variables → Actions):
 | `PUBLIC_REPOS` | secret | JSON array of target site repos, e.g. `["owner/site"]` |
 | `PUBLIC_REPO` | secret | single target site repo (used when `PUBLIC_REPOS` is empty) |
 | `PUBLIC_REPO_TOKEN` | secret | token with `repository_dispatch` permission on the site repo |
-| `ROPE_ID` | variable | your repo's own id (used by private repos in the event payload) |
+| `ROPE_ID` | variable | your repo's own id (fallback: `id` in `.rope.json` / `.rope/*.json`) |
 
 Behavior on push:
 
@@ -77,5 +78,8 @@ Behavior on push:
   commit list and added/modified/removed files.
 - **Private repo**: sends the default fixed event type `locked-posts-update`
   (override with variable `PRIVATE_EVENT_TYPE`) with a minimal payload
-  `{ event, visibility, rope_id, ref, sha }`; `rope_id` is read from
-  `env.ROPE_ID` (repository variable `ROPE_ID`).
+  `{ event, visibility, rope_id, ref, sha }`.
+
+`rope_id` is read from `env.ROPE_ID` (repository variable `ROPE_ID`), falling
+back to the config `id`, then sha256-hashed and truncated to 8 hex chars; the
+raw id is never sent or logged.

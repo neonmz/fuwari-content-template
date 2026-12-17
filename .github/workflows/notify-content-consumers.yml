@@ -5,13 +5,17 @@
 # Repository setup:
 #   secrets.PUBLIC_REPOS / secrets.PUBLIC_REPO  - target site repo(s), e.g. "owner/blog"
 #   secrets.PUBLIC_REPO_TOKEN                   - token with repository_dispatch permission
-#   vars.ROPE_ID                                - optional self id for private content repos
+#   vars.ROPE_ID                                - optional self id for content repos
+#                                                 (fallback: `id` in .rope.json / .rope/*.json)
 #
 # Event type:
 #   - public content repo  -> `content-update` (override: vars.PUBLIC_EVENT_TYPE)
 #     with a detailed client_payload (repository, commits, changed files, compare URL...)
 #   - private content repo -> `locked-posts-update` (override: vars.PRIVATE_EVENT_TYPE)
-#     with a minimal client_payload carrying `rope_id` from env ROPE_ID
+#     with a minimal client_payload carrying a hashed/truncated `rope_id`
+#
+# The rope id is sha256-hashed and truncated to 8 hex chars in the payload;
+# the raw id is never sent or logged.
 
 name: Notify content consumers
 
@@ -37,6 +41,9 @@ jobs:
       PUBLIC_EVENT_TYPE: ${{ vars.PUBLIC_EVENT_TYPE || 'content-update' }}
       PRIVATE_EVENT_TYPE: ${{ vars.PRIVATE_EVENT_TYPE || 'locked-posts-update' }}
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Dispatch rebuild
         if: (env.PUBLIC_REPOS != '' || env.PUBLIC_REPO != '') && env.PUBLIC_REPO_TOKEN != ''
         uses: actions/github-script@v7
@@ -55,7 +62,36 @@ jobs:
 
             const isPublic = context.payload.repository?.private === false;
             const visibility = isPublic ? 'public' : 'private';
-            const ropeId = (process.env.ROPE_ID || '').trim() || null;
+
+            // Rope id: env ROPE_ID first, then `id` in .rope.json / .rope/*.json.
+            const readRopeConfigId = () => {
+              const fs = require('fs');
+              const path = require('path');
+              const root = process.cwd();
+              const files = [];
+              const rootFile = path.join(root, '.rope.json');
+              if (fs.existsSync(rootFile)) files.push(rootFile);
+              const dir = path.join(root, '.rope');
+              if (fs.existsSync(dir) && fs.statSync(dir).isDirectory()) {
+                for (const name of fs.readdirSync(dir).filter((n) => n.endsWith('.json')).sort()) {
+                  files.push(path.join(dir, name));
+                }
+              }
+              let id = null;
+              for (const file of files) {
+                try {
+                  const part = JSON.parse(fs.readFileSync(file, 'utf8'));
+                  if (part && typeof part.id === 'string' && part.id.trim()) id = part.id.trim();
+                } catch (err) {
+                  core.warning(`failed to parse ${file}: ${err.message}`);
+                }
+              }
+              return id;
+            };
+            const rawRopeId = (process.env.ROPE_ID || '').trim() || readRopeConfigId();
+            const ropeId = rawRopeId
+              ? require('crypto').createHash('sha256').update(rawRopeId).digest('hex').slice(0, 8)
+              : null;
             const eventType = isPublic
               ? (process.env.PUBLIC_EVENT_TYPE || 'content-update')
               : (process.env.PRIVATE_EVENT_TYPE || 'locked-posts-update');
