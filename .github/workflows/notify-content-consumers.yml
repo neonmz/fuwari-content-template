@@ -108,6 +108,8 @@ jobs:
                 for (const f of commit.removed || []) changed.removed.add(f);
               }
               const head = context.payload.head_commit;
+              // GitHub allows at most 10 top-level client_payload properties,
+              // so head_commit / commits / changed are grouped under `changes`.
               client_payload = {
                 event: eventType,
                 visibility,
@@ -118,26 +120,28 @@ jobs:
                 sha: context.sha,
                 pusher: context.actor,
                 compare: context.payload.compare || null,
-                head_commit: head
-                  ? {
-                      id: head.id,
-                      message: head.message,
-                      timestamp: head.timestamp,
-                      author: head.author ? { name: head.author.name, username: head.author.username } : null,
-                      url: head.url || null,
-                    }
-                  : null,
-                commits: commits.map((c) => ({
-                  id: c.id,
-                  message: c.message,
-                  timestamp: c.timestamp,
-                  author: c.author ? { name: c.author.name, username: c.author.username } : null,
-                  url: c.url || null,
-                })),
-                changed: {
-                  added: Array.from(changed.added),
-                  modified: Array.from(changed.modified),
-                  removed: Array.from(changed.removed),
+                changes: {
+                  head_commit: head
+                    ? {
+                        id: head.id,
+                        message: head.message,
+                        timestamp: head.timestamp,
+                        author: head.author ? { name: head.author.name, username: head.author.username } : null,
+                        url: head.url || null,
+                      }
+                    : null,
+                  commits: commits.map((c) => ({
+                    id: c.id,
+                    message: c.message,
+                    timestamp: c.timestamp,
+                    author: c.author ? { name: c.author.name, username: c.author.username } : null,
+                    url: c.url || null,
+                  })),
+                  changed: {
+                    added: Array.from(changed.added),
+                    modified: Array.from(changed.modified),
+                    removed: Array.from(changed.removed),
+                  },
                 },
               };
             } else {

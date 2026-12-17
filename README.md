@@ -129,8 +129,10 @@ Behavior on push:
 
 - **Public repo** (`github.event.repository.private == false`): sends event
   type `content-update` (override with variable `PUBLIC_EVENT_TYPE`) with a
-  detailed payload: repository, url, ref, sha, pusher, compare, head commit,
-  commit list and added/modified/removed files.
+  detailed payload: `event`, `visibility`, `rope_id`, `repository`, `url`,
+  `ref`, `sha`, `pusher`, `compare`, and `changes` (`head_commit`, `commits`,
+  `changed`). GitHub allows at most 10 top-level `client_payload` properties,
+  so the change details are grouped under `changes`.
 - **Private repo**: sends the default fixed event type `locked-posts-update`
   (override with variable `PRIVATE_EVENT_TYPE`) with a minimal payload
   `{ event, visibility, rope_id, ref, sha }`.
