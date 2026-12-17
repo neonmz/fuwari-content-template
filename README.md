@@ -51,6 +51,9 @@ later scalars win. Config files themselves are never copied into the site.
   - `replace` — clear the target directory first, then copy.
 - Dotfiles, `.git/`, symlinks, `.gitkeep`, `.content-reposignore`,
   `.rope.json` and `.rope/` are never copied as content.
+- `id` (top-level or in the `CONTENT_REPOS` item) is shown truncated to its
+  first 8 characters in checkout logs (`[repo/<id>]`); without an id the log
+  falls back to the sorted repo index (`[repo/1]`).
 
 ## Rebuild notification
 
