@@ -146,11 +146,11 @@ pnpm new-changelog -- v1.4.0 --title "Release 1.4.0" --lang zh_CN,en
   UUID placeholder is generated — replace it before publishing and only keep
   passwords in a private content repo.
 - Other options: `new-changelog` has `--date`, `--version`, `--description`,
-  `--image`, `--tags`, `--type` (`feature` / `fix` / `improvement` /
-  `breaking` / `maintenance`), `--pinned`, `--draft`, `--translation-key`;
-  `new-post` has `--date`, `--updated`, `--title`, `--description`, `--image`,
-  `--tags`, `--category`, `--draft`, `--translation-key`; both support
-  `--help`.
+  `--image`, `--tags`, `--category`, `--type` (`feature` / `fix` /
+  `improvement` / `breaking` / `maintenance`), `--pinned`, `--draft`,
+  `--translation-key`; `new-post` has `--date`, `--updated`, `--title`,
+  `--description`, `--image`, `--tags`, `--category`, `--draft`,
+  `--translation-key`; both support `--help`.
 - `new-changelog` body templates live in `templates/changelog/<lang>.md`
   (`zh_CN.md`, `en.md`, … for all supported languages), falling back to
   `templates/changelog/default.md` when a language has no template file.
@@ -161,15 +161,16 @@ pnpm new-changelog -- v1.4.0 --title "Release 1.4.0" --lang zh_CN,en
 - Generated changelog files live under `changelog/`, which
   `.rope/20-rules.json` copies to `src/content/changelog`.
 
-`generate-taxonomy` scans `posts/` for `tags` and `category` frontmatter and
-writes taxonomy template files:
+`generate-taxonomy` scans `posts/` and `changelog/` for `tags` and `category`
+frontmatter and writes taxonomy template files:
 
 - Existing non-empty translations are **never overwritten**.
-- Existing keys that no longer appear in posts are kept.
+- Existing keys that no longer appear in posts / changelog are kept.
 - New keys are added with `""`.
 - By default it generates / updates templates for all supported site
   languages. Pass `--lang zh_CN,en` to target specific languages explicitly,
-  or `--posts <dir>` / `--out <dir>` to override the directories.
+  or `--posts <dir>` / `--changelog <dir>` / `--out <dir>` to override the
+  directories.
 
 ## Rebuild notification
 

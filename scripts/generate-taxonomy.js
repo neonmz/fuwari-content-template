@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 // scripts/generate-taxonomy.js
 //
-// Collect tags / categories from posts and generate or update the taxonomy
-// template files in taxonomy/<lang>.json.
+// Collect tags / categories from posts and changelog entries and generate or
+// update the taxonomy template files in taxonomy/<lang>.json.
 //
 // - Existing non-empty translations are never overwritten.
-// - Existing keys that no longer appear in posts are kept.
+// - Existing keys that no longer appear in posts/changelog are kept.
 // - New keys are added with an empty string value ("untranslated"); the site
 //   build ignores empty values and falls back to the original text.
 //
@@ -36,13 +36,14 @@ const SUPPORTED_LANGS = [
 	"id",
 ];
 
-const HELP = `Generate taxonomy template from posts
+const HELP = `Generate taxonomy template from posts and changelog entries
 
 Usage:
   node scripts/generate-taxonomy.js [options]
 
 Options:
   --posts <dir>        Posts directory (default: ./posts)
+  --changelog <dir>    Changelog directory (default: ./changelog)
   --out <dir>          Taxonomy output directory (default: ./taxonomy)
   --lang <codes>       Comma-separated language codes (repeatable).
                        Default: all supported site languages.
@@ -78,6 +79,7 @@ function normalizeLang(value) {
 function parseArgs(argv) {
 	const options = {
 		postsDir: path.join(ROOT, "posts"),
+		changelogDir: path.join(ROOT, "changelog"),
 		outDir: path.join(ROOT, "taxonomy"),
 		langs: [],
 		help: false,
@@ -103,6 +105,10 @@ function parseArgs(argv) {
 			const value = argv[++i];
 			if (!value) throw new Error("--posts requires a directory");
 			options.postsDir = path.resolve(ROOT, value);
+		} else if (arg === "--changelog") {
+			const value = argv[++i];
+			if (!value) throw new Error("--changelog requires a directory");
+			options.changelogDir = path.resolve(ROOT, value);
 		} else if (arg === "--out") {
 			const value = argv[++i];
 			if (!value) throw new Error("--out requires a directory");
@@ -280,11 +286,11 @@ function walkPosts(dir, files = []) {
 	return files;
 }
 
-function collectTaxonomy(postsDir) {
+function collectTaxonomy(dirs) {
 	const tags = new Set();
 	const categories = new Set();
 	const langs = new Set();
-	const files = walkPosts(postsDir).sort();
+	const files = dirs.flatMap((dir) => walkPosts(dir)).sort();
 	for (const file of files) {
 		const fields = parseFrontmatterFields(
 			extractFrontmatter(fs.readFileSync(file, "utf8")),
@@ -373,14 +379,14 @@ function main() {
 		process.stdout.write(HELP);
 		return;
 	}
-	const collected = collectTaxonomy(options.postsDir);
+	const collected = collectTaxonomy([options.postsDir, options.changelogDir]);
 	const langs = resolveLanguages(options);
 	fs.mkdirSync(options.outDir, { recursive: true });
 
 	const tagCount = collected.tags.size;
 	const categoryCount = collected.categories.size;
 	console.log(
-		`[taxonomy] scanned ${collected.fileCount} post(s): ${tagCount} tag(s), ${categoryCount} category(ies)`,
+		`[taxonomy] scanned ${collected.fileCount} file(s): ${tagCount} tag(s), ${categoryCount} category(ies)`,
 	);
 
 	for (const lang of langs) {

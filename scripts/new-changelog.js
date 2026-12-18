@@ -89,6 +89,7 @@ Options:
   --description <text> Summary text (default: "")
   --image <value>      Cover image: URL, /public path or bundle relative path
   --tags <a,b>         Comma-separated tags
+  --category <text>    Category (default: "")
   --type <type>        ${CHANGELOG_TYPES.join(" | ")}
   --pinned             Pin the entry (major release)
   --draft              Mark the entry as draft
@@ -289,6 +290,7 @@ function parseArgs(argv) {
 		description: "",
 		image: "",
 		tags: [],
+		category: "",
 		type: "",
 		pinned: false,
 		draft: false,
@@ -371,6 +373,10 @@ function parseArgs(argv) {
 			options.tags = splitTags(readValue(arg, argv, i++));
 		} else if (arg.startsWith("--tags=")) {
 			options.tags = splitTags(arg.slice("--tags=".length));
+		} else if (arg === "--category") {
+			options.category = readValue(arg, argv, i++);
+		} else if (arg.startsWith("--category=")) {
+			options.category = arg.slice("--category=".length);
 		} else if (arg === "--type") {
 			options.type = validateType(readValue(arg, argv, i++));
 		} else if (arg.startsWith("--type=")) {
@@ -421,6 +427,7 @@ function renderFrontmatter(options, title, lang) {
 	lines.push(
 		`tags: [${options.tags.map((tag) => yamlString(tag)).join(", ")}]`,
 	);
+	lines.push(`category: ${yamlString(options.category)}`);
 	if (options.type) lines.push(`type: ${options.type}`);
 	lines.push(`pinned: ${options.pinned ? "true" : "false"}`);
 	lines.push(`draft: ${options.draft ? "true" : "false"}`);
