@@ -4,6 +4,7 @@
 	"type": "module",
 	"scripts": {
 		"new-post": "node scripts/new-post.js",
+		"new-changelog": "node scripts/new-changelog.js",
 		"generate-taxonomy": "node scripts/generate-taxonomy.js"
 	}
 }

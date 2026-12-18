@@ -1,6 +1,7 @@
 {
 	"ignore": [
 		"README.md",
+		"templates/",
 		"drafts/",
 		"*.draft.md",
 		"!drafts/keep.md"

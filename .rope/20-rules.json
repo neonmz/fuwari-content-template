@@ -4,13 +4,30 @@
 			"from": "posts",
 			"to": "src/content/posts",
 			"mode": "copy",
-			"ignore": ["**/*.tmp", "**/.DS_Store"]
+			"ignore": [
+				"**/*.tmp",
+				"**/.DS_Store"
+			],
+			"isolate": true
+		},
+		{
+			"from": "changelog",
+			"to": "src/content/changelog",
+			"mode": "copy",
+			"ignore": [
+				"**/*.tmp",
+				"**/.DS_Store"
+			],
+			"isolate": true
 		},
 		{
 			"from": "taxonomy",
 			"to": ".build-cache/taxonomy",
 			"mode": "merge",
-			"ignore": ["**/.DS_Store"]
+			"ignore": [
+				"**/.DS_Store"
+			],
+			"isolate": true
 		}
 	]
 }
